@@ -1,14 +1,14 @@
 # GitHub Projects MCP Server
 
-A custom **MCP (Model Context Protocol)** server built in **C# (.NET)** that connects an LLM directly to **GitHub Projects**.
+A small experiment to learn how to build an **MCP (Model Context Protocol)** server in **C# (.NET)**.
 
-## What It Solves
-
-Breaking down ideas into well-structured tasks and manually creating cards on a project board takes time. This tool lets your AI assistant plan features and automatically generate detailed work items (_draft items_) directly into any GitHub Project board you use for planning.
+It lets an AI assistant add to-dos to a **GitHub Project** board as draft items, and list them.
 
 ```text
-[ LLM ] ──> [ C# MCP Server ] ──> [ GitHub REST API ] ──> [ GitHub Project Board ]
+[ AI assistant ] ──> [ C# MCP Server ] ──> [ GitHub Project ]
 ```
+
+That is all it does: it does not edit, move or delete cards, or set their status.
 
 ---
 
