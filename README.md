@@ -112,14 +112,16 @@ Stop the Inspector with `Ctrl+C` before building again, because the running serv
 
 ## Connect an MCP Client
 
-Build the server, then register the built `.dll` in your client. Example with Claude Code, from the repository root:
+Publish the server to its own folder, so a running client does not lock the files you rebuild. Then register it. Example with Claude Code, from the repository root:
 
 ```text
-dotnet build GitHubMCPServer
-claude mcp add github-projects -- dotnet <FULL_PATH>/GitHubMCPServer/bin/Debug/net11.0/GitHubMCPServer.dll
+dotnet publish GitHubMCPServer -c Release -o <PUBLISH_FOLDER>
+claude mcp add --scope user github-projects -- dotnet <PUBLISH_FOLDER>/GitHubMCPServer.dll
 ```
 
 | Tool | What it does |
 |---|---|
 | `create_draft_item` | Creates one draft item (title and body) |
 | `list_draft_items` | Lists all the draft items (title and body) |
+
+To remove it: `claude mcp remove github-projects --scope user`
