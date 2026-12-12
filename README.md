@@ -90,6 +90,26 @@ dotnet user-secrets set GitHubApiKey <GITHUB_TOKEN> --project GitHubMCPServer
 
 ---
 
+## Test with MCP Inspector
+
+The [MCP Inspector](https://github.com/modelcontextprotocol/inspector) lets you call the tools from a web page, without an AI assistant. It needs [Node.js](https://nodejs.org) (check with `node --version`).
+
+```text
+cd GitHubMCPServer
+npx @modelcontextprotocol/inspector dotnet run
+```
+
+In the page that opens:
+
+1. Click **Connect**.
+2. Click **List Tools**.
+3. Select `list_draft_items` and click **Run Tool**. It returns the drafts on your board and changes nothing.
+4. Optional: run `create_draft_item` with a test title. This **adds a card** to your board.
+
+Stop the Inspector with `Ctrl+C` before building again, because the running server locks its `.exe`.
+
+---
+
 ## Connect an MCP Client
 
 Build the server, then register the built `.dll` in your client. Example with Claude Code, from the repository root:
