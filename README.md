@@ -81,11 +81,12 @@ A **`201 Created`** response confirms the card is on your board and your GitHub 
 
 ## Configure the Server
 
-1. Set `GitHubUsername` and `ProjectNumber` in `GitHubMCPServer/appsettings.json`.
-2. Store the token in user secrets, from the repository root:
+`GitHubMCPServer/appsettings.json` holds placeholders. Set your own values in user secrets, from the repository root. They override the file and are never committed:
 
 ```text
 dotnet user-secrets set GitHubApiKey <GITHUB_TOKEN> --project GitHubMCPServer
+dotnet user-secrets set GitHubUsername <USERNAME> --project GitHubMCPServer
+dotnet user-secrets set ProjectNumber <PROJECT_NUMBER> --project GitHubMCPServer
 ```
 
 ---
