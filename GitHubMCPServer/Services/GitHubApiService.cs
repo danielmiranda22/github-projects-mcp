@@ -1,5 +1,6 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.Extensions.Options;
 
 namespace GitHubMCPServer.Services;
@@ -31,15 +32,66 @@ public sealed class GitHubApiService
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
 
-        // 1. Where to create it and what to send
-        string path = $"user/{_options.UserId}/projectsV2/{_options.ProjectNumber}/drafts";
+        // 1. Where to create it and what to send (this endpoint wants the numeric user id)
+        long userId = await GetUserIdAsync(cancellationToken);
+        string path = $"user/{userId}/projectsV2/{_options.ProjectNumber}/drafts";
         var draft = new { title, body };
 
         // 2. Send it
         using HttpResponseMessage response = await _httpClient.PostAsJsonAsync(path, draft, cancellationToken);
+        string responseBody = await ReadBodyAsync(response, cancellationToken);
+
+        return responseBody;
+    }
+
+    /// <summary>All the draft items of the configured project.</summary>
+    public async Task<List<DraftItem>> ListDraftItemsAsync(CancellationToken cancellationToken = default)
+    {
+        List<DraftItem> drafts = new();
+        string? pageUrl = $"users/{_options.Username}/projectsV2/{_options.ProjectNumber}/items?per_page=100";
+
+        // GitHub returns the items in pages: keep going while there is a next one
+        while (pageUrl is not null)
+        {
+            using HttpResponseMessage response = await _httpClient.GetAsync(pageUrl, cancellationToken);
+            string responseBody = await ReadBodyAsync(response, cancellationToken);
+            using JsonDocument page = JsonDocument.Parse(responseBody);
+
+            // The project also holds issues and pull requests: keep only the drafts
+            foreach (JsonElement item in page.RootElement.EnumerateArray())
+            {
+                if (item.GetProperty("content_type").GetString() != "DraftIssue")
+                {
+                    continue;
+                }
+
+                DraftItem draft = ReadDraft(item.GetProperty("content"));
+                drafts.Add(draft);
+            }
+
+            pageUrl = NextPageUrl(response);
+        }
+
+        return drafts;
+    }
+
+    // ---- Helpers
+
+    private async Task<long> GetUserIdAsync(CancellationToken cancellationToken)
+    {
+        using HttpResponseMessage response = await _httpClient.GetAsync($"users/{_options.Username}", cancellationToken);
+        string responseBody = await ReadBodyAsync(response, cancellationToken);
+        using JsonDocument user = JsonDocument.Parse(responseBody);
+        long userId = user.RootElement.GetProperty("id").GetInt64();
+
+        return userId;
+    }
+
+    // On failure, keeps GitHub's explanation in the error
+    private static async Task<string> ReadBodyAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
         string responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
 
-        // 3. On failure, keep GitHub's explanation in the error
         if (!response.IsSuccessStatusCode)
         {
             throw new HttpRequestException(
@@ -49,5 +101,44 @@ public sealed class GitHubApiService
         }
 
         return responseBody;
+    }
+
+    private static DraftItem ReadDraft(JsonElement content)
+    {
+        string title = content.GetProperty("title").GetString() ?? string.Empty;
+
+        // A draft can have no body
+        string body = string.Empty;
+        if (content.TryGetProperty("body", out JsonElement bodyElement))
+        {
+            body = bodyElement.GetString() ?? string.Empty;
+        }
+
+        DraftItem draft = new(title, body);
+
+        return draft;
+    }
+
+    // The Link header looks like: <https://...&after=abc>; rel="next", <https://...>; rel="prev"
+    private static string? NextPageUrl(HttpResponseMessage response)
+    {
+        if (!response.Headers.TryGetValues("Link", out IEnumerable<string>? headerValues))
+        {
+            return null;
+        }
+
+        foreach (string link in string.Join(",", headerValues).Split(','))
+        {
+            if (link.Contains("rel=\"next\""))
+            {
+                int start = link.IndexOf('<') + 1;
+                int end = link.IndexOf('>');
+                string nextUrl = link[start..end];
+
+                return nextUrl;
+            }
+        }
+
+        return null;
     }
 }

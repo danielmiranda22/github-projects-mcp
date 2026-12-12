@@ -24,12 +24,17 @@ builder.Services.AddOptions<GitHubOptions>()
     .Bind(builder.Configuration)
     .Validate(options => !string.IsNullOrWhiteSpace(options.GitHubApiKey), "GitHubApiKey is missing. Set it with user secrets.")
     .Validate(options => Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out _), "BaseUrl must be a full URL.")
-    .Validate(options => options.UserId > 0, "UserId is missing.")
+    .Validate(options => !string.IsNullOrWhiteSpace(options.Username), "Username is missing.")
     .Validate(options => options.ProjectNumber > 0, "ProjectNumber is missing.")
     .ValidateOnStart();
 
 // 4. The GitHub API service, with its own HttpClient
 builder.Services.AddHttpClient<GitHubApiService>();
+
+// 5. The MCP server: talks over stdin/stdout and finds the tools marked with [McpServerToolType]
+builder.Services.AddMcpServer()
+    .WithStdioServerTransport()
+    .WithToolsFromAssembly();
 
 var app = builder.Build();
 

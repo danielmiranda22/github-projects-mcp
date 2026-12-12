@@ -8,8 +8,8 @@ public sealed class GitHubOptions
 
     public string BaseUrl { get; set; } = string.Empty;
 
-    // Numeric id of the GitHub user that owns the project (not the username)
-    public long UserId { get; set; }
+    // The GitHub user that owns the project
+    public string Username { get; set; } = string.Empty;
 
     // The number at the end of the project URL
     public int ProjectNumber { get; set; }
