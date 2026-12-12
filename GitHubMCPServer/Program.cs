@@ -24,7 +24,7 @@ builder.Services.AddOptions<GitHubOptions>()
     .Bind(builder.Configuration)
     .Validate(options => !string.IsNullOrWhiteSpace(options.GitHubApiKey), "GitHubApiKey is missing. Set it with user secrets.")
     .Validate(options => Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out _), "BaseUrl must be a full URL.")
-    .Validate(options => !string.IsNullOrWhiteSpace(options.Username), "Username is missing.")
+    .Validate(options => !string.IsNullOrWhiteSpace(options.GitHubUsername), "GitHubUsername is missing.")
     .Validate(options => options.ProjectNumber > 0, "ProjectNumber is missing.")
     .ValidateOnStart();
 

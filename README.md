@@ -81,7 +81,7 @@ A **`201 Created`** response confirms the card is on your board and your GitHub 
 
 ## Configure the Server
 
-1. Set `Username` and `ProjectNumber` in `GitHubMCPServer/appsettings.json`.
+1. Set `GitHubUsername` and `ProjectNumber` in `GitHubMCPServer/appsettings.json`.
 2. Store the token in user secrets, from the repository root:
 
 ```text

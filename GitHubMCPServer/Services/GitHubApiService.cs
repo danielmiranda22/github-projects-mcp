@@ -48,7 +48,7 @@ public sealed class GitHubApiService
     public async Task<List<DraftItem>> ListDraftItemsAsync(CancellationToken cancellationToken = default)
     {
         List<DraftItem> drafts = new();
-        string? pageUrl = $"users/{_options.Username}/projectsV2/{_options.ProjectNumber}/items?per_page=100";
+        string? pageUrl = $"users/{_options.GitHubUsername}/projectsV2/{_options.ProjectNumber}/items?per_page=100";
 
         // GitHub returns the items in pages: keep going while there is a next one
         while (pageUrl is not null)
@@ -79,7 +79,7 @@ public sealed class GitHubApiService
 
     private async Task<long> GetUserIdAsync(CancellationToken cancellationToken)
     {
-        using HttpResponseMessage response = await _httpClient.GetAsync($"users/{_options.Username}", cancellationToken);
+        using HttpResponseMessage response = await _httpClient.GetAsync($"users/{_options.GitHubUsername}", cancellationToken);
         string responseBody = await ReadBodyAsync(response, cancellationToken);
         using JsonDocument user = JsonDocument.Parse(responseBody);
         long userId = user.RootElement.GetProperty("id").GetInt64();

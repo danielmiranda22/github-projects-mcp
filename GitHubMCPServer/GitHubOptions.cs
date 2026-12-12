@@ -8,8 +8,9 @@ public sealed class GitHubOptions
 
     public string BaseUrl { get; set; } = string.Empty;
 
-    // The GitHub user that owns the project
-    public string Username { get; set; } = string.Empty;
+    // The GitHub user that owns the project. Not named "Username": Windows has a USERNAME
+    // environment variable that would override it
+    public string GitHubUsername { get; set; } = string.Empty;
 
     // The number at the end of the project URL
     public int ProjectNumber { get; set; }
