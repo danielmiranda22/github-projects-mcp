@@ -1,8 +1,14 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using GitHubMCPServer;
+using GitHubMCPServer.Services;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
 var builder = Host.CreateApplicationBuilder(args);
 
+// 1. Configuration is read from the folder of the executable,
+//    because an MCP client can start the server from any directory
 builder.Configuration.Sources.Clear();
 builder.Configuration
     .SetBasePath(AppContext.BaseDirectory)
@@ -10,20 +16,21 @@ builder.Configuration
     .AddUserSecrets<Program>()
     .AddEnvironmentVariables();
 
-var githubApiKey = builder.Configuration["GitHubApiKey"];
-var baseUrl = builder.Configuration["BaseUrl"];
-var workspaceId = builder.Configuration["Workspace"];
-var projectId = builder.Configuration["ProjectId"];
+// 2. Logs go to stderr: with the stdio transport, stdout is reserved for MCP messages
+builder.Logging.AddConsole(options => options.LogToStandardErrorThreshold = LogLevel.Trace);
 
-if (string.IsNullOrEmpty(githubApiKey)
-    || string.IsNullOrEmpty(baseUrl)
-    || string.IsNullOrEmpty(workspaceId)
-    || string.IsNullOrEmpty(projectId))
-{
-    throw new InvalidOperationException(
-        "GitHubApiKey, BaseUrl, Workspace, and ProjectId must be set in appsettings.json or user secrets.");
-}
+// 3. Settings are checked when the server starts, so a missing value fails right away
+builder.Services.AddOptions<GitHubOptions>()
+    .Bind(builder.Configuration)
+    .Validate(options => !string.IsNullOrWhiteSpace(options.GitHubApiKey), "GitHubApiKey is missing. Set it with user secrets.")
+    .Validate(options => Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out _), "BaseUrl must be a full URL.")
+    .Validate(options => options.UserId > 0, "UserId is missing.")
+    .Validate(options => options.ProjectNumber > 0, "ProjectNumber is missing.")
+    .ValidateOnStart();
+
+// 4. The GitHub API service, with its own HttpClient
+builder.Services.AddHttpClient<GitHubApiService>();
 
 var app = builder.Build();
 
-app.Run();
+await app.RunAsync();
