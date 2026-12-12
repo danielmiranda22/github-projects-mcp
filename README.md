@@ -81,9 +81,25 @@ A **`201 Created`** response confirms the card is on your board and your GitHub 
 
 ## Configure the Server
 
-1. Set `UserId` and `ProjectNumber` in `GitHubMCPServer/appsettings.json`.
+1. Set `Username` and `ProjectNumber` in `GitHubMCPServer/appsettings.json`.
 2. Store the token in user secrets, from the repository root:
 
 ```text
 dotnet user-secrets set GitHubApiKey <GITHUB_TOKEN> --project GitHubMCPServer
 ```
+
+---
+
+## Connect an MCP Client
+
+Build the server, then register the built `.dll` in your client. Example with Claude Code, from the repository root:
+
+```text
+dotnet build GitHubMCPServer
+claude mcp add github-projects -- dotnet <FULL_PATH>/GitHubMCPServer/bin/Debug/net11.0/GitHubMCPServer.dll
+```
+
+| Tool | What it does |
+|---|---|
+| `create_draft_item` | Creates one draft item (title and body) |
+| `list_draft_items` | Lists all the draft items (title and body) |
